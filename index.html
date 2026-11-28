@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel de Insucesso</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2038%2038%22%3E%3Crect%20width=%2238%22%20height=%2238%22%20rx=%228%22%20fill=%22%2300A0DF%22/%3E%3Cpath%20d=%22M19%208%20L29%2013.5%20V24.5%20L19%2030%20L9%2024.5%20V13.5%20Z%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%222.4%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M9%2013.5%20L19%2019%20L29%2013.5%20M19%2019%20V30%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%222.4%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -75,6 +76,8 @@ tr:nth-child(even) td{background:#F5F9FD}
 .pwbox .field{margin-bottom:12px}
 .lnk{background:transparent;color:var(--kn-grey);padding:6px 0;font-weight:400;font-size:12px;text-decoration:underline;width:100%;margin-top:6px}
 .lnk:hover{background:transparent;color:var(--kn-navy)}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{flex:none}
 .hide{display:none!important}
 #login,#adminLogin{max-width:380px;margin:8vh auto;background:#fff;border-radius:10px;padding:28px;box-shadow:0 4px 18px rgba(3,30,80,.2);border-top:5px solid var(--kn-sky)}
 #login .logo,#adminLogin .logo{color:var(--kn-navy);font-size:24px;margin-bottom:2px}
@@ -86,25 +89,17 @@ tr:nth-child(even) td{background:#F5F9FD}
 
 <!-- LOGIN -->
 <section id="login" class="hide">
+  <div class="brand" style="margin-bottom:14px"><svg class="mark" width="52" height="52" viewBox="0 0 38 38" role="img" aria-label="Logo do Painel de Insucesso"><rect width="38" height="38" rx="8" fill="#00A0DF"/><path d="M19 8 L29 13.5 V24.5 L19 30 L9 24.5 V13.5 Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 13.5 L19 19 L29 13.5 M19 19 V30" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div>
   <div class="logo">PAINEL DE <span>INSUCESSO</span></div>
-  <div style="color:var(--kn-grey);margin-bottom:18px;font-size:12px">SRJ15 · Registro de pacotes com insucesso</div>
-  <div id="noUsers" class="msg warn hide">Nenhum usuário cadastrado ainda. Peça ao administrador para criar o seu acesso.</div>
+  <div id="loginSub" style="color:var(--kn-grey);margin-bottom:18px;font-size:12px">SRJ15 · Registro de pacotes com insucesso</div>
   <div id="demoHint" class="msg ok hide">Dados de exemplo ativos. Entre com <b>silvestre</b>, <b>joao</b> ou <b>maria</b>, senha <b>1234</b>.</div>
+  <div class="field hide" id="fNome" style="margin-top:12px"><label for="lNome">Nome completo (aparece nos relatórios)</label><input id="lNome" autocomplete="name"></div>
   <div class="field" style="margin-top:12px"><label for="lUser">Usuário (login)</label><input id="lUser" autocomplete="username"></div>
   <div class="field"><label for="lPass">Senha</label><input id="lPass" type="password" autocomplete="current-password"></div>
+  <div class="field hide" id="fPass2"><label for="lPass2">Repita a senha</label><input id="lPass2" type="password" autocomplete="new-password"></div>
   <button id="btnLogin" style="width:100%">Entrar</button>
+  <button class="lnk" id="btnMode">Criar meu acesso</button>
   <div id="loginMsg"></div>
-</section>
-
-<!-- LOGIN DO ADMINISTRADOR (abrir o arquivo com #admin no final do endereço) -->
-<section id="adminLogin" class="hide">
-  <div class="logo">PAINEL DE <span>INSUCESSO</span></div>
-  <div style="color:var(--kn-grey);margin-bottom:18px;font-size:12px">Acesso do administrador</div>
-  <div class="field"><label for="aUser">Usuário do administrador</label><input id="aUser" autocomplete="username"></div>
-  <div class="field"><label for="aPass">Senha</label><input id="aPass" type="password" autocomplete="current-password"></div>
-  <button id="btnAdmLogin" style="width:100%">Entrar como administrador</button>
-  <button class="lnk" id="backUser">Voltar ao login de usuário</button>
-  <div id="admMsg"></div>
 </section>
 
 <div id="pwModal" class="pwm hide"><div class="pwbox">
@@ -119,7 +114,7 @@ tr:nth-child(even) td{background:#F5F9FD}
 <!-- APP -->
 <div id="app" class="hide">
 <header class="top">
-  <div><div class="logo">PAINEL DE <span>INSUCESSO</span></div><div class="sub">SRJ15</div></div>
+  <div class="brand"><svg class="mark" width="40" height="40" viewBox="0 0 38 38" role="img" aria-label="Logo do Painel de Insucesso"><rect width="38" height="38" rx="8" fill="#00A0DF"/><path d="M19 8 L29 13.5 V24.5 L19 30 L9 24.5 V13.5 Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 13.5 L19 19 L29 13.5 M19 19 V30" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><div><div class="logo">PAINEL DE <span>INSUCESSO</span></div><div class="sub">SRJ15</div></div></div>
   <div class="sp"></div>
   <div class="who"><div id="whoName"></div><div id="whoRole" class="sub"></div></div>
   <button class="sec sm" id="btnPass">Alterar senha</button>
@@ -128,7 +123,6 @@ tr:nth-child(even) td{background:#F5F9FD}
 <nav class="tabs">
   <button data-tab="reg" class="on">Registrar</button>
   <button data-tab="lista">Registros e relatórios</button>
-  <button data-tab="admin" id="tabAdmin" class="hide">Administração</button>
 </nav>
 <main>
 
@@ -169,7 +163,6 @@ tr:nth-child(even) td{background:#F5F9FD}
     <div><label>MLP</label><select id="qMlp"></select></div>
     <div><label>Situação final</label><select id="qStatus"></select></div>
     <div><label>Motivo</label><select id="qMotivo"></select></div>
-    <div id="qUserBox" class="hide"><label>Responsável</label><select id="qUser"></select></div>
     <div><label>Buscar (ID, driver)</label><input id="qTxt"></div>
   </div>
   <div class="row" style="margin-bottom:14px">
@@ -191,34 +184,6 @@ tr:nth-child(even) td{background:#F5F9FD}
 </section>
 
 <!-- ADMIN -->
-<section id="tab-admin" class="card hide">
-  <h2>Usuários</h2>
-  <div class="grid">
-    <div><label>Nome completo</label><input id="uNome"></div>
-    <div><label>Login</label><input id="uLogin"></div>
-    <div><label>Senha inicial</label><input id="uPass" type="text"></div>
-    </div>
-  <div class="row" style="margin-top:12px"><button id="btnAddUser">Criar usuário</button></div>
-  <div id="userMsg"></div>
-  <div class="scroll" style="margin-top:12px;max-height:240px"><table><thead><tr><th>Nome</th><th>Login</th><th>Perfil</th><th>Registros</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
-
-  <h2 style="margin-top:26px">Listas (um item por linha)</h2>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-    <div><label>MLP / Transportadoras</label><textarea id="lsMlp" rows="10"></textarea></div>
-    <div><label>Motivos</label><textarea id="lsMotivo" rows="10"></textarea></div>
-    <div><label>Situação final</label><textarea id="lsStatus" rows="10"></textarea></div>
-  </div>
-  <div class="row" style="margin-top:12px"><button id="btnSaveLists">Salvar listas</button></div>
-  <div id="listMsg"></div>
-
-  <h2 style="margin-top:26px">Backup</h2>
-  <div class="msg warn">Os dados ficam salvos neste navegador/computador. Faça backup com frequência.</div>
-  <div class="row" style="margin-top:10px">
-    <button class="sec" id="btnBackup">Baixar backup (JSON)</button>
-    <label class="btn sec" style="margin:0">Restaurar backup<input type="file" id="fRestore" accept=".json" class="hide"></label>
-  </div>
-</section>
-
 </main>
 </div>
 
@@ -253,58 +218,57 @@ const brDate = iso => iso ? iso.split('-').reverse().join('/') : '';
 const msg = (id, text, type='ok') => { $(id).innerHTML = text ? `<div class="msg ${type}">${esc(text)}</div>` : ''; };
 
 /* ---------- LOGIN ---------- */
-const ADM = {login:'ext_jemmathe', nome:'Administrador'};
-const ADM_DEFAULT = {sha:'981a9b5b3ab68ac39f95b9e1e7417b95401009d5dbf1c7d9b9722966124beda2', djb:'f132771356'};
 const ssGet = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const ssSet = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} };
-const admHash = () => load(K.adm, null) || ((window.crypto && crypto.subtle) ? ADM_DEFAULT.sha : ADM_DEFAULT.djb);
-const wantsAdmin = () => location.hash === '#admin';
-let admFails = 0, admLock = 0;
-function showLogin(admin){
-  $('app').classList.add('hide');
-  $('login').classList.toggle('hide', !!admin);
-  $('adminLogin').classList.toggle('hide', !admin);
-  $('demoHint').classList.toggle('hide', !users.some(u => u.demo));
-  $('noUsers').classList.toggle('hide', users.length > 0);
-  msg('loginMsg',''); msg('admMsg','');
+let creating = false;
+function setMode(c){
+  creating = c;
+  $('fNome').classList.toggle('hide', !c); $('fPass2').classList.toggle('hide', !c);
+  $('btnLogin').textContent = c ? 'Criar acesso e entrar' : 'Entrar';
+  $('btnMode').textContent = c ? 'Já tenho acesso' : 'Criar meu acesso';
+  $('lPass').setAttribute('autocomplete', c ? 'new-password' : 'current-password');
+  msg('loginMsg','');
 }
+function showLogin(){
+  $('app').classList.add('hide'); $('login').classList.remove('hide');
+  $('demoHint').classList.toggle('hide', !users.some(u => u.demo));
+  setMode(users.length === 0);
+}
+$('btnMode').onclick = () => setMode(!creating);
 $('btnLogin').onclick = async () => {
   const login = $('lUser').value.trim().toLowerCase(), pass = $('lPass').value;
   if (!login || !pass) return msg('loginMsg','Informe usuário e senha.','err');
+  if (creating) {
+    const nome = $('lNome').value.trim();
+    if (!nome) return msg('loginMsg','Informe seu nome completo.','err');
+    if (!/^[a-z0-9._-]{3,}$/.test(login)) return msg('loginMsg','O usuário deve ter pelo menos 3 caracteres, só letras, números, ponto, hífen ou sublinhado.','err');
+    if (pass.length < 4) return msg('loginMsg','Use uma senha de pelo menos 4 caracteres.','err');
+    if (pass !== $('lPass2').value) return msg('loginMsg','As senhas não conferem.','err');
+    if (users.some(u => u.login === login)) return msg('loginMsg','Esse usuário já existe. Escolha outro.','err');
+    users.push({login, nome, hash: await hash(login, pass)});
+    save(K.users, users);
+    return startSession(login);
+  }
   const u = users.find(x => x.login === login);
   if (!u || u.hash !== await hash(login, pass)) return msg('loginMsg','Usuário ou senha incorretos.','err');
   startSession(login);
 };
-$('btnAdmLogin').onclick = async () => {
-  const login = $('aUser').value.trim().toLowerCase(), pass = $('aPass').value;
-  if (Date.now() < admLock) return msg('admMsg','Muitas tentativas. Aguarde 30 segundos.','err');
-  if (!login || !pass) return msg('admMsg','Informe usuário e senha.','err');
-  if (login !== ADM.login || await hash(ADM.login, pass) !== admHash()) {
-    admFails++; if (admFails >= 5) { admFails = 0; admLock = Date.now() + 30000; }
-    return msg('admMsg','Usuário ou senha incorretos.','err');
-  }
-  admFails = 0; startSession(ADM.login);
-};
-$('backUser').onclick = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch {} showLogin(false); };
-['lUser','lPass'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); }));
-['aUser','aPass'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') $('btnAdmLogin').click(); }));
+['lUser','lPass','lPass2','lNome'].forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); }));
 function startSession(login, tab){
   ssSet(K.sess, login);
-  me = login === ADM.login ? {login: ADM.login, nome: ADM.nome, admin: true} : users.find(u => u.login === login);
-  ['lUser','lPass','aUser','aPass'].forEach(i => $(i).value = '');
+  me = users.find(u => u.login === login);
+  ['lUser','lPass','lPass2','lNome'].forEach(i => $(i).value = '');
   initApp(tab || 'reg');
 }
-$('btnLogout').onclick = () => { ssSet(K.sess, null); me = null; showLogin(wantsAdmin()); };
+$('btnLogout').onclick = () => { ssSet(K.sess, null); me = null; showLogin(); };
 $('btnPass').onclick = () => { ['pwOld','pwNew','pwNew2'].forEach(i => $(i).value = ''); msg('pwMsg',''); $('pwModal').classList.remove('hide'); $('pwOld').focus(); };
 $('pwCancel').onclick = () => $('pwModal').classList.add('hide');
 $('pwSave').onclick = async () => {
-  const min = me.admin ? 6 : 4, o = $('pwOld').value, n = $('pwNew').value, n2 = $('pwNew2').value;
-  const cur = me.admin ? admHash() : me.hash;
-  if (await hash(me.login, o) !== cur) return msg('pwMsg','A senha atual está incorreta.','err');
-  if (n.length < min) return msg('pwMsg','A nova senha precisa ter pelo menos ' + min + ' caracteres.','err');
+  const o = $('pwOld').value, n = $('pwNew').value, n2 = $('pwNew2').value;
+  if (await hash(me.login, o) !== me.hash) return msg('pwMsg','A senha atual está incorreta.','err');
+  if (n.length < 4) return msg('pwMsg','A nova senha precisa ter pelo menos 4 caracteres.','err');
   if (n !== n2) return msg('pwMsg','A confirmação não confere com a nova senha.','err');
-  const nh = await hash(me.login, n);
-  if (me.admin) save(K.adm, nh); else { me.hash = nh; save(K.users, users); }
+  me.hash = await hash(me.login, n); save(K.users, users);
   ['pwOld','pwNew','pwNew2'].forEach(i => $(i).value = '');
   msg('pwMsg','Senha alterada.');
   setTimeout(() => $('pwModal').classList.add('hide'), 1400);
@@ -317,22 +281,18 @@ function fillSelect(sel, items, withAll){
   if (items.includes(cur)) sel.value = cur;
 }
 function initApp(tab){
-  $('login').classList.add('hide'); $('adminLogin').classList.add('hide'); $('app').classList.remove('hide');
-  $('whoName').textContent = me.nome; $('whoRole').textContent = (me.admin ? 'Administrador' : 'Usuário') + ' · ' + me.login;
-  $('tabAdmin').classList.toggle('hide', !me.admin);
-  $('qUserBox').classList.toggle('hide', !me.admin);
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  $('whoName').textContent = me.nome; $('whoRole').textContent = 'Usuário · ' + me.login;
   refreshLists(); resetForm(); switchTab(tab || 'reg');
 }
 function refreshLists(){
   fillSelect($('fMlp'), lists.mlp); fillSelect($('fMotivo'), lists.motivo); fillSelect($('fStatus'), lists.status);
   fillSelect($('qMlp'), lists.mlp, true); fillSelect($('qMotivo'), lists.motivo, true); fillSelect($('qStatus'), lists.status, true);
-  $('lsMlp').value = lists.mlp.join('\n'); $('lsMotivo').value = lists.motivo.join('\n'); $('lsStatus').value = lists.status.join('\n');
 }
 function switchTab(t){
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['reg','lista','admin'].forEach(x => $('tab-'+x).classList.toggle('hide', x !== t));
+  ['reg','lista'].forEach(x => $('tab-'+x).classList.toggle('hide', x !== t));
   if (t === 'lista') renderList();
-  if (t === 'admin') renderUsers();
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
@@ -388,12 +348,12 @@ $('btnSave').onclick = () => {
 };
 
 /* ---------- LISTA ---------- */
-const visible = () => me.admin ? recs : recs.filter(r => r.user === me.login);
+const visible = () => recs.filter(r => r.user === me.login);
 function filtered(){
-  const de = $('qDe').value, ate = $('qAte').value, mlp = $('qMlp').value, st = $('qStatus').value, mo = $('qMotivo').value, us = $('qUser').value, tx = $('qTxt').value.trim().toLowerCase();
+  const de = $('qDe').value, ate = $('qAte').value, mlp = $('qMlp').value, st = $('qStatus').value, mo = $('qMotivo').value, tx = $('qTxt').value.trim().toLowerCase();
   return visible().filter(r =>
     (!de || r.data >= de) && (!ate || r.data <= ate) && (!mlp || r.mlp === mlp) && (!st || r.status === st) && (!mo || r.motivo === mo) &&
-    (!us || r.user === us) && (!tx || r.pacote.includes(tx) || r.driver.toLowerCase().includes(tx))
+    (!tx || r.pacote.includes(tx) || r.driver.toLowerCase().includes(tx))
   ).sort((a,b) => (b.data + b.criadoEm).localeCompare(a.data + a.criadoEm));
 }
 function count(arr, key){ const m = {}; arr.forEach(r => m[r[key]] = (m[r[key]]||0)+1); return Object.entries(m).sort((a,b) => b[1]-a[1]); }
@@ -402,20 +362,19 @@ function bars(id, entries){
   $(id).innerHTML = entries.map(([n,v]) => `<div class="bar"><div class="n" title="${esc(n)}">${esc(n)}</div><div class="b" style="width:${Math.max(4, v/max*120)}px"></div><b>${v}</b></div>`).join('') || '<small>Sem dados</small>';
 }
 function renderList(){
-  if (me.admin) { const cur = $('qUser').value; $('qUser').innerHTML = '<option value="">(todos)</option>' + [ADM, ...users].map(u => `<option value="${esc(u.login)}">${esc(u.nome)}</option>`).join(''); $('qUser').value = cur; }
   const rows = filtered();
   $('tbody').innerHTML = rows.map(r => `<tr>
     <td>${brDate(r.data)}</td><td>${esc(r.respNome)}</td><td>${esc(r.svc)}</td><td>${esc(r.pacote)}</td><td>${esc(r.mlp)}</td><td>${esc(r.driver)}</td><td>${esc(r.motivo)}</td><td>${esc(r.status)}</td>
-    <td style="white-space:nowrap">${(me.admin || r.user === me.login) ? `<button class="sec sm" data-edit="${r.id}">Editar</button> <button class="danger sm" data-del="${r.id}">Excluir</button>` : ''}</td></tr>`).join('')
+    <td style="white-space:nowrap">${(r.user === me.login) ? `<button class="sec sm" data-edit="${r.id}">Editar</button> <button class="danger sm" data-del="${r.id}">Excluir</button>` : ''}</td></tr>`).join('')
     || '<tr><td colspan="9" style="text-align:center;color:var(--kn-grey);padding:20px">Nenhum registro encontrado.</td></tr>';
   const por = count(rows, 'status');
   $('kpis').innerHTML = `<div class="kpi"><small>Total de registros</small><b>${rows.length}</b></div>` +
     por.slice(0,3).map(([n,v]) => `<div class="kpi"><small>${esc(n)}</small><b>${v}</b></div>`).join('');
   bars('chMotivo', count(rows,'motivo')); bars('chMlp', count(rows,'mlp')); bars('chStatus', por);
 }
-['qDe','qAte','qMlp','qStatus','qMotivo','qUser'].forEach(i => $(i).onchange = renderList);
+['qDe','qAte','qMlp','qStatus','qMotivo'].forEach(i => $(i).onchange = renderList);
 $('qTxt').oninput = renderList;
-$('btnClear').onclick = () => { ['qDe','qAte','qMlp','qStatus','qMotivo','qUser','qTxt'].forEach(i => $(i).value = ''); renderList(); };
+$('btnClear').onclick = () => { ['qDe','qAte','qMlp','qStatus','qMotivo','qTxt'].forEach(i => $(i).value = ''); renderList(); };
 $('tbody').onclick = e => {
   const ed = e.target.dataset.edit, dl = e.target.dataset.del;
   if (ed) {
@@ -433,7 +392,6 @@ function filterText(){
   if ($('qDe').value) p.push('De ' + brDate($('qDe').value)); if ($('qAte').value) p.push('Até ' + brDate($('qAte').value));
   if ($('qMlp').value) p.push('MLP: ' + $('qMlp').value); if ($('qStatus').value) p.push('Situação: ' + $('qStatus').value);
   if ($('qMotivo').value) p.push('Motivo: ' + $('qMotivo').value);
-  if ($('qUser').value) p.push('Responsável: ' + ([ADM, ...users].find(u => u.login === $('qUser').value)||{}).nome);
   return p.join(' | ') || 'Sem filtros';
 }
 const stamp = () => { const d = new Date(); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR'); };
@@ -483,57 +441,12 @@ $('btnPdf').onclick = () => {
   doc.save(`painel-insucesso_${fileStamp()}.pdf`);
 };
 
-/* ---------- ADMIN ---------- */
-function renderUsers(){
-  $('uBody').innerHTML = users.map(u => `<tr><td>${esc(u.nome)}</td><td>${esc(u.login)}</td><td>${u.admin ? '<span class="pill">Admin</span>' : 'Usuário'}</td><td>${recs.filter(r => r.user === u.login).length}</td>
-  <td style="white-space:nowrap"><button class="sec sm" data-reset="${esc(u.login)}">Redefinir senha</button> ${u.login !== me.login ? `<button class="danger sm" data-rm="${esc(u.login)}">Remover</button>` : ''}</td></tr>`).join('');
-}
-$('btnAddUser').onclick = async () => {
-  const nome = $('uNome').value.trim(), login = $('uLogin').value.trim().toLowerCase(), pass = $('uPass').value;
-  if (!nome || !login || pass.length < 4) return msg('userMsg','Informe nome, login e senha (mínimo 4 caracteres).','err');
-  if (login === ADM.login || users.some(u => u.login === login)) return msg('userMsg','Esse login já existe.','err');
-  users.push({login, nome, hash: await hash(login, pass), admin: false});
-  save(K.users, users); ['uNome','uLogin','uPass'].forEach(i => $(i).value = ''); msg('userMsg','Usuário criado.'); renderUsers();
-};
-$('uBody').onclick = async e => {
-  const rs = e.target.dataset.reset, rm = e.target.dataset.rm;
-  if (rs) { const np = prompt('Nova senha para ' + rs + ':'); if (np && np.length >= 4) { users.find(u => u.login === rs).hash = await hash(rs, np); save(K.users, users); alert('Senha redefinida.'); } }
-  if (rm && confirm('Remover o usuário ' + rm + '? Os registros dele serão mantidos.')) { users = users.filter(u => u.login !== rm); save(K.users, users); renderUsers(); }
-};
-$('btnSaveLists').onclick = () => {
-  const p = id => [...new Set($(id).value.split('\n').map(s => s.trim()).filter(Boolean))];
-  lists = {mlp: p('lsMlp'), motivo: p('lsMotivo'), status: p('lsStatus')};
-  save(K.lists, lists); refreshLists(); msg('listMsg','Listas salvas.');
-};
-$('btnBackup').onclick = () => {
-  const blob = new Blob([JSON.stringify({users, recs, lists}, null, 1)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup-painel-insucesso_${fileStamp()}.json`; a.click();
-};
-$('fRestore').onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    try {
-      const d = JSON.parse(rd.result);
-      if (!Array.isArray(d.users) || !Array.isArray(d.recs)) throw 0;
-      if (!confirm('Isso substitui TODOS os dados atuais. Continuar?')) return;
-      users = d.users; recs = d.recs; lists = Object.assign({}, DEFAULT_LISTS, d.lists || {});
-      save(K.users, users); save(K.recs, recs); save(K.lists, lists);
-      users.forEach(u => { u.admin = false; }); initApp('admin'); alert('Backup restaurado.');
-    } catch { alert('Arquivo de backup inválido.'); }
-  };
-  rd.readAsText(f);
-};
-
 /* ---------- START ---------- */
-window.addEventListener('hashchange', () => { if (!me) showLogin(wantsAdmin()); });
 (async () => {
-  users.forEach(u => { u.admin = false; });
   
   const s = ssGet(K.sess);
-  if (s === ADM.login) { me = {login: ADM.login, nome: ADM.nome, admin: true}; initApp('reg'); }
-  else if (s && users.find(u => u.login === s)) { me = users.find(u => u.login === s); initApp('reg'); }
-  else showLogin(wantsAdmin());
+  if (s && users.find(u => u.login === s)) { me = users.find(u => u.login === s); initApp('reg'); }
+  else showLogin();
 })();
 </script>
 </body>

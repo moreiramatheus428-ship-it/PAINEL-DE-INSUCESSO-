@@ -80,13 +80,14 @@ tr:nth-child(even) td{background:#F5F9FD}
 .mark{flex:none}
 .blist{border:1px solid var(--kn-line);border-radius:6px;max-height:340px;overflow:auto;margin-top:8px}
 .blist:empty{display:none}
-.brow{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--kn-line);font-variant-numeric:tabular-nums}
+.brow{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--kn-line);font-variant-numeric:tabular-nums}
 .brow:last-child{border-bottom:0}
 .brow.dup{background:#FFF6DD}
-.brow.miss select{border:1.5px solid var(--danger)}
+.brow select.bad{border:1.5px solid var(--danger)}
+.brow .rm{grid-column:5}
 .brow small{display:block;color:#8A5A00;font-size:11px}
 .brow .n{color:var(--kn-grey);font-size:12px}
-@media(max-width:560px){.brow{grid-template-columns:1.6rem minmax(0,1fr) auto}.brow select{grid-column:2 / 4}}
+@media(max-width:700px){.brow{grid-template-columns:1.6rem minmax(0,1fr) auto}.brow select{grid-column:2 / 4}.brow .rm{grid-column:3;grid-row:1}}
 .brow .n{color:var(--kn-grey);font-size:12px}
 .hide{display:none!important}
 #login,#adminLogin{max-width:380px;margin:8vh auto;background:#fff;border-radius:10px;padding:28px;box-shadow:0 4px 18px rgba(3,30,80,.2);border-top:5px solid var(--kn-sky)}
@@ -145,7 +146,7 @@ tr:nth-child(even) td{background:#F5F9FD}
     <div><label>SVC</label><input id="fSvc"></div>
     <div><label>MLP (Transportadora)</label><select id="fMlp"></select></div>
     <div><label>Nome do driver</label><input id="fDriver" placeholder="Nome do motorista"></div>
-    <div><label>Motivo</label><select id="fMotivo"></select></div>
+    <div><label>Motivo (padrão dos IDs bipados)</label><select id="fMotivo"></select></div>
     <div><label>Situação final (padrão dos IDs bipados)</label><select id="fStatus"></select></div>
     </div>
   <div style="margin-top:16px">
@@ -153,7 +154,7 @@ tr:nth-child(even) td{background:#F5F9FD}
     <input id="fPacote" inputmode="numeric" placeholder="Bipe ou digite o ID" autocomplete="off">
   </div>
   <div id="batchBox" style="margin-top:12px">
-    <div class="row"><b id="batchCount">0 IDs na lista</b><div style="flex:1"></div><button class="sec sm" id="btnApplyAll">Aplicar a situação do formulário a todos</button><button class="sec sm" id="btnClearBatch">Limpar lista</button></div>
+    <div class="row"><b id="batchCount">0 IDs na lista</b><div style="flex:1"></div><button class="sec sm" id="btnApplyAll">Aplicar motivo e situação do formulário a todos</button><button class="sec sm" id="btnClearBatch">Limpar lista</button></div>
     <div class="blist" id="batchList"></div>
   </div>
   <div class="row" style="margin-top:16px">
@@ -329,12 +330,17 @@ setInterval(refreshDate, 60000);
 let batch = [];
 function renderBatch(){
   $('batchCount').textContent = batch.length + (batch.length === 1 ? ' ID na lista' : ' IDs na lista');
-  const opts = '<option value="">Selecione a situação…</option>' + lists.status.map(x => `<option>${esc(x)}</option>`).join('');
-  $('batchList').innerHTML = batch.map((b,i) => `<div class="brow${b.dup ? ' dup' : ''}${b.status ? '' : ' miss'}"><span class="n">${i+1}</span>
+  const oS = '<option value="">Situação…</option>' + lists.status.map(x => `<option>${esc(x)}</option>`).join('');
+  const oM = '<option value="">Motivo…</option>' + lists.motivo.map(x => `<option>${esc(x)}</option>`).join('');
+  $('batchList').innerHTML = batch.map((b,i) => `<div class="brow${b.dup ? ' dup' : ''}"><span class="n">${i+1}</span>
     <div><b>${esc(b.id)}</b> <span class="n">${esc(b.hora)}</span>${b.dup ? `<small>Já lançado em ${esc(brDate(b.dup.data))} por ${esc(b.dup.respNome)}</small>` : ''}</div>
-    <select data-st="${i}" aria-label="Situação final do ID ${esc(b.id)}">${opts}</select>
-    <button class="danger sm" data-rm="${i}" aria-label="Remover ${esc(b.id)}">Remover</button></div>`).join('');
-  [...$('batchList').querySelectorAll('select')].forEach(sel => { sel.value = batch[+sel.dataset.st].status || ''; });
+    <select data-mo="${i}" class="${b.motivo ? '' : 'bad'}" aria-label="Motivo do ID ${esc(b.id)}">${oM}</select>
+    <select data-st="${i}" class="${b.status ? '' : 'bad'}" aria-label="Situação final do ID ${esc(b.id)}">${oS}</select>
+    <button class="danger sm rm" data-rm="${i}" aria-label="Remover ${esc(b.id)}">Remover</button></div>`).join('');
+  [...$('batchList').querySelectorAll('select')].forEach(sel => {
+    const b = batch[+(sel.dataset.mo ?? sel.dataset.st)];
+    sel.value = (sel.dataset.mo != null ? b.motivo : b.status) || '';
+  });
   $('btnClearBatch').classList.toggle('hide', !batch.length);
   $('btnApplyAll').classList.toggle('hide', !batch.length);
 }
@@ -344,7 +350,7 @@ function addId(){
   if (!/^\d+$/.test(v)) { msg('regMsg','O ID do pacote deve conter apenas números.','err'); $('fPacote').select(); return; }
   if (batch.some(b => b.id === v)) { msg('regMsg','O ID ' + v + ' já está na lista.','warn'); $('fPacote').value = ''; $('fPacote').focus(); return; }
   const dup = recs.find(x => x.pacote === v) || null;
-  batch.push({id: v, dup, status: $('fStatus').value, hora: nowTime(), criadoEm: new Date().toISOString()});
+  batch.push({id: v, dup, motivo: $('fMotivo').value, status: $('fStatus').value, hora: nowTime(), criadoEm: new Date().toISOString()});
   $('fPacote').value = ''; renderBatch();
   const bl = $('batchList'); bl.scrollTop = bl.scrollHeight;
   msg('regMsg', dup ? 'ID ' + v + ' adicionado, mas já foi lançado em ' + brDate(dup.data) + ' por ' + dup.respNome + '.' : '', 'warn');
@@ -352,36 +358,41 @@ function addId(){
 }
 $('batchList').onclick = e => { const i = e.target.dataset.rm; if (i != null) { batch.splice(+i, 1); renderBatch(); $('fPacote').focus(); } };
 $('batchList').onchange = e => {
-  const i = e.target.dataset.st;
-  if (i != null) { batch[+i].status = e.target.value; e.target.closest('.brow').classList.toggle('miss', !e.target.value); msg('regMsg',''); }
+  const d = e.target.dataset;
+  if (d.mo != null) batch[+d.mo].motivo = e.target.value;
+  else if (d.st != null) batch[+d.st].status = e.target.value;
+  else return;
+  e.target.classList.toggle('bad', !e.target.value); msg('regMsg','');
 };
 $('btnApplyAll').onclick = () => {
-  const st = $('fStatus').value;
-  if (!st) return msg('regMsg','Escolha a situação final no formulário para aplicar a todos os IDs.','err');
-  batch.forEach(b => { b.status = st; }); renderBatch(); msg('regMsg','Situação "' + st + '" aplicada a ' + batch.length + (batch.length === 1 ? ' ID.' : ' IDs.'));
+  const mo = $('fMotivo').value, st = $('fStatus').value;
+  if (!mo && !st) return msg('regMsg','Escolha o motivo e/ou a situação final no formulário para aplicar a todos os IDs.','err');
+  batch.forEach(b => { if (mo) b.motivo = mo; if (st) b.status = st; });
+  renderBatch();
+  msg('regMsg', 'Aplicado a ' + batch.length + (batch.length === 1 ? ' ID: ' : ' IDs: ') + [mo && 'motivo "' + mo + '"', st && 'situação "' + st + '"'].filter(Boolean).join(' e ') + '.');
 };
 $('btnClearBatch').onclick = () => { batch = []; renderBatch(); msg('regMsg',''); $('fPacote').focus(); };
 $('btnCancel').onclick = () => { $('fMlp').value=''; $('fDriver').value=''; $('fMotivo').value=''; $('fStatus').value=''; resetForm(false); };
 $('fPacote').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (editingId) $('btnSave').click(); else addId(); } });
 $('btnSave').onclick = () => {
   if (!editingId && $('fPacote').value.trim()) { addId(); if ($('fPacote').value.trim()) return; }
-  const c = { data: $('fData').value, svc: $('fSvc').value.trim(), mlp: $('fMlp').value, driver: $('fDriver').value.trim(), motivo: $('fMotivo').value };
-  if (!c.data || !c.mlp || !c.motivo || !c.driver)
-    return msg('regMsg','Preencha data, MLP, driver e motivo.','err');
+  const c = { data: $('fData').value, svc: $('fSvc').value.trim(), mlp: $('fMlp').value, driver: $('fDriver').value.trim() };
+  if (!c.data || !c.mlp || !c.driver)
+    return msg('regMsg','Preencha data, MLP e driver.','err');
   if (editingId) {
-    const pacote = $('fPacote').value.trim(), status = $('fStatus').value;
+    const pacote = $('fPacote').value.trim(), motivo = $('fMotivo').value, status = $('fStatus').value;
     if (!/^\d+$/.test(pacote)) return msg('regMsg','O ID do pacote deve conter apenas números.','err');
-    if (!status) return msg('regMsg','Escolha a situação final.','err');
+    if (!motivo || !status) return msg('regMsg','Escolha o motivo e a situação final.','err');
     const x = recs.find(i => i.id === editingId);
-    Object.assign(x, c, {pacote, status, editadoEm: new Date().toISOString()});
+    Object.assign(x, c, {pacote, motivo, status, editadoEm: new Date().toISOString()});
     save(K.recs, recs); resetForm($('fKeep').checked); msg('regMsg','Registro atualizado.');
     return;
   }
   if (!batch.length) return msg('regMsg','Bipe ao menos um ID do pacote antes de finalizar.','err');
-  const sem = batch.filter(b => !b.status).length;
-  if (sem) { renderBatch(); return msg('regMsg', sem + (sem === 1 ? ' ID está sem situação final.' : ' IDs estão sem situação final.') + ' Escolha a situação na lista, marcada em vermelho.', 'err'); }
-  const now = new Date().toISOString(), n = batch.length, nd = batch.filter(b => b.dup).length;
-  batch.forEach((b,i) => recs.push(Object.assign({id: Date.now().toString(36) + i + Math.random().toString(36).slice(2,6), user: me.login, respNome: me.nome, criadoEm: now}, c, {pacote: b.id, status: b.status, criadoEm: b.criadoEm, hora: b.hora})));
+  const sem = batch.filter(b => !b.status || !b.motivo).length;
+  if (sem) { renderBatch(); return msg('regMsg', sem + (sem === 1 ? ' ID está sem motivo ou situação final.' : ' IDs estão sem motivo ou situação final.') + ' Escolha na lista, nos campos marcados em vermelho.', 'err'); }
+  const n = batch.length, nd = batch.filter(b => b.dup).length;
+  batch.forEach((b,i) => recs.push(Object.assign({id: Date.now().toString(36) + i + Math.random().toString(36).slice(2,6), user: me.login, respNome: me.nome}, c, {pacote: b.id, motivo: b.motivo, status: b.status, criadoEm: b.criadoEm, hora: b.hora})));
   save(K.recs, recs);
   resetForm($('fKeep').checked);
   msg('regMsg', n + (n === 1 ? ' registro salvo' : ' registros salvos') + '.' + (nd ? ' ' + nd + (nd === 1 ? ' ID já existia' : ' IDs já existiam') + ' em lançamentos anteriores.' : ''), nd ? 'warn' : 'ok');
